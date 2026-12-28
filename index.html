@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS2 CASES | Opening</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0e13;color:#fff;font-family:Arial,sans-serif}
+header{background:#121720;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #252c38}
+.logo{font-size:25px;font-weight:900;color:#ff9b32}
+.logo span{color:white}
+.balance{background:#242b36;padding:12px 18px;border-radius:10px;color:#ffbd55;font-weight:bold}
+nav{display:flex;gap:12px;padding:15px 5%;overflow:auto}
+nav button,.btn{border:0;background:#202733;color:white;padding:13px 20px;border-radius:8px;cursor:pointer;font-weight:bold}
+nav button:hover,.btn:hover{background:#ff922b;color:#111}
+main{max-width:1100px;margin:auto;padding:20px}
+.hero{text-align:center;padding:35px 10px}
+.hero h1{font-size:38px;margin:0 0 12px}
+.hero p{color:#929cab}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.card{background:#151b25;border:1px solid #29313e;border-radius:12px;padding:20px;text-align:center}
+.card img{width:100%;height:130px;object-fit:contain}
+.card h3{margin:10px}
+.price{color:#ffb348;font-weight:bold;margin:12px}
+.btn{background:#ff922b;color:#151515;width:100%;margin-top:8px}
+.section{display:none}
+.section.active{display:block}
+#roulette{height:150px;overflow:hidden;background:#151b25;border:2px solid #ff922b;border-radius:10px;margin:25px 0;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:bold;text-align:center}
+#result{text-align:center;min-height:35px;color:#ffb348;font-size:22px}
+.inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.item{background:#151b25;border:1px solid #303948;border-radius:10px;padding:15px;text-align:center}
+.item button{margin-top:10px}
+.common{border-color:#777}
+.rare{border-color:#4b91ff}
+.epic{border-color:#b15aff}
+.legendary{border-color:#ffb12b}
+.admin{background:#151b25;padding:20px;border-radius:12px}
+input{width:100%;padding:12px;background:#0b0e13;color:white;border:1px solid #444;border-radius:8px;margin:8px 0}
+footer{text-align:center;color:#657080;padding:30px}
+.small{color:#788595;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">CS2 <span>CASES</span></div>
+<div class="balance">🪙 <span id="balance">1000</span></div>
+</header>
+
+<nav>
+<button onclick="show('home')">Главная</button>
+<button onclick="show('inventory')">Инвентарь</button>
+<button onclick="bonus()">Бонус +500</button>
+<button onclick="show('admin')">Админ</button>
+</nav>
+
+<main>
+<section id="home" class="section active">
+<div class="hero">
+<h1>ОТКРЫВАЙ КЕЙСЫ</h1>
+<p>Испытай удачу и получи крутые скины CS2</p>
+</div>
+
+<div class="cases" id="cases"></div>
+
+<div id="opening" style="display:none">
+<h2 id="caseTitle">Открытие кейса</h2>
+<div id="roulette">🎁 Готов к открытию?</div>
+<div id="result"></div>
+<button class="btn" onclick="closeOpening()">Назад к кейсам</button>
+</div>
+</section>
+
+<section id="inventory" class="section">
+<h1>МОЙ ИНВЕНТАРЬ</h1>
+<p>Твои выигранные скины</p>
+<div class="inventory" id="items"></div>
+</section>
+
+<section id="admin" class="section">
+<h1>АДМИН-ПАНЕЛЬ</h1>
+<div class="admin">
+<p class="small">Демо-пароль: 1234</p>
+<input id="pass" type="password" placeholder="Пароль администратора">
+<button class="btn" onclick="login()">Войти</button>
+<div id="adminArea" style="display:none">
+<h3>Управление балансом</h3>
+<input id="amount" type="number" placeholder="Количество монет">
+<button class="btn" onclick="addMoney()">Начислить монеты</button>
+<h3>Статистика</h3>
+<p id="stats"></p>
+<button class="btn" onclick="resetGame()">Сбросить демо-данные</button>
+</div>
+</div>
+</section>
+</main>
+
+<footer>CS2 CASES © 2026 <br>Демо-сайт открытия кейсов</footer>
+
+<script>
+const cases=[
+{name:"БОМЖ КЕЙС",price:100,emoji:"📦",items:[
+{name:"MP9 | Sand",price:80,rarity:"common"},
+{name:"Glock | Candy",price:150,rarity:"rare"},
+{name:"AWP | Fever",price:400,rarity:"epic"},
+{name:"Knife | Gold",price:1500,rarity:"legendary"}]},
+{name:"PRO КЕЙС",price:300,emoji:"🎁",items:[
+{name:"P250 | Steel",price:200,rarity:"common"},
+{name:"AK-47 | Redline",price:600,rarity:"rare"},
+{name:"AWP | Asiimov",price:1800,rarity:"epic"},
+{name:"Karambit | Fade",price:5000,rarity:"legendary"}]},
+{name:"ЛЕГЕНДАРНЫЙ",price:700,emoji:"💎",items:[
+{name:"M4A1 | Nitro",price:500,rarity:"common"},
+{name:"USP | Neo",price:1200,rarity:"rare"},
+{name:"Butterfly | Blue",price:3500,rarity:"epic"},
+{name:"Dragon Lore",price:12000,rarity:"legendary"}]},
+{name:"ЗОЛОТОЙ КЕЙС",price:1500,emoji:"👑",items:[
+{name:"Desert Eagle",price:1200,rarity:"common"},
+{name:"AK-47 | Gold",price:3000,rarity:"rare"},
+{name:"M4 | Golden",price:6000,rarity:"epic"},
+{name:"Karambit | Gold",price:25000,rarity:"legendary"}]}
+];
+
+let balance=Number(localStorage.balance||1000);
+let inventory=JSON.parse(localStorage.inventory||"[]");
+let opened=Number(localStorage.opened||0);
+let lastBonus=localStorage.lastBonus||"";
+let busy=false;
+
+function save(){
+localStorage.balance=balance;
+localStorage.inventory=JSON.stringify(inventory);
+localStorage.opened=opened;
+localStorage.lastBonus=lastBonus;
+document.getElementById("balance").textContent=balance;
+}
+
+function show(id){
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.getElementById("opening").style.display="none";
+if(id==="inventory")renderInventory();
+if(id==="admin")document.getElementById("stats").textContent="Открыто кейсов: "+opened+" | Предметов: "+inventory.length;
+}
+
+function renderCases(){
+document.getElementById("cases").innerHTML=cases.map((c,i)=>`
+<div class="card">
+<div style="font-size:65px">${c.emoji}</div>
+<h3>${c.name}</h3>
+<div class="price">🪙 ${c.price}</div>
+<button class="btn" onclick="openCase(${i})">ОТКРЫТЬ</button>
+</div>`).join("");
+}
+
+function openCase(i){
+if(busy)return;
+let c=cases[i];
+if(balance<c.price){alert("Не хватает монет!");return;}
+balance-=c.price;
+save();
+busy=true;
+document.getElementById("cases").style.display="none";
+document.getElementById("opening").style.display="block";
+document.getElementById("caseTitle").textContent=c.name;
+document.getElementById("result").textContent="";
+let r=document.getElementById("roulette");
+let count=0;
+let timer=setInterval(()=>{
+let item=c.items[Math.floor(Math.random()*c.items.length)];
+r.innerHTML="🔫 "+item.name;
+count++;
+if(count>18){
+clearInterval(timer);
+let chance=Math.random();
+let win;
+if(chance<0.02)win=c.items[3];
+else if(chance<0.15)win=c.items[2];
+else if(chance<0.45)win=c.items[1];
+else win=c.items[0];
+r.innerHTML="🎉 "+win.name;
+r.className="";
+r.classList.add(win.rarity);
+document.getElementById("result").textContent="Стоимость: "+win.price+" монет";
+inventory.push({...win});
+opened++;
+save();
+busy=false;
+}
+},120);
+}
+
+function closeOpening(){
+document.getElementById("opening").style.display="none";
+document.getElementById("cases").style.display="grid";
+}
+
+function renderInventory(){
+let el=document.getElementById("items");
+if(!inventory.length){
+el.innerHTML="<p>Пока нет скинов. Открой свой первый кейс!</p>";
+return;
+}
+el.innerHTML=inventory.map((it,i)=>`
+<div class="item ${it.rarity}">
+<h3>🔫 ${it.name}</h3>
+<p>Цена: ${it.price} 🪙</p>
+<button class="btn" onclick="sell(${i})">Продать</button>
+</div>`).join("");
+}
+
+function sell(i){
+balance+=inventory[i].price;
+inventory.splice(i,1);
+save();
+renderInventory();
+}
+
+function bonus(){
+let today=new Date().toDateString();
+if(lastBonus===today){alert("Бонус уже получен сегодня!");return;}
+balance+=500;
+lastBonus=today;
+save();
+alert("Получено 500 монет!");
+}
+
+function login(){
+if(document.getElementById("pass").value==="1234"){
+document.getElementById("adminArea").style.display="block";
+}else alert("Неверный пароль!");
+}
+
+function addMoney(){
+let a=Number(document.getElementById("amount").value);
+if(a>0){balance+=a;save();alert("Баланс пополнен!");}
+}
+
+function resetGame(){
+if(confirm("Сбросить баланс и инвентарь?")){
+balance=1000;
+inventory=[];
+opened=0;
+lastBonus="";
+save();
+renderInventory();
+alert("Сброшено!");
+}
+}
+
+renderCases();
+save();
+</script>
+</body>
+</html>
